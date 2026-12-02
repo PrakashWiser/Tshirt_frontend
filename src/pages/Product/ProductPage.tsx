@@ -238,6 +238,34 @@ export default function ProductPage() {
     return generateSku(name, color, size, used);
   };
 
+  const copyVariant = (
+    variant: Record<string, unknown>,
+    _index: number,
+    variants: Record<string, unknown>[],
+  ): Record<string, unknown> => {
+    const usedSkus = collectExistingSkus().concat(
+      variants
+        .map((item) =>
+          String(item.sku || "")
+            .replace(/^AUTO:/i, "")
+            .toUpperCase(),
+        )
+        .filter(Boolean),
+    );
+    const name = String(formValuesRef.current.name || "").trim();
+    const color = String(variant.color || "").trim();
+
+    return {
+      ...variant,
+      color,
+      size: "",
+      sku: `AUTO:${generateSku(name, color, "", usedSkus)}`,
+      stock: "0",
+      images: Array.isArray(variant.images) ? [...variant.images] : [],
+      isActive: true,
+    };
+  };
+
   const applyAutoSkuToVariant = (
     values: Record<string, any>,
     index: number,
@@ -342,6 +370,7 @@ export default function ProductPage() {
         "Each color and size can have different price, stock and SKU",
       addLabel: "Add Variant",
       emptyItem: emptyVariant,
+      onItemCopy: copyVariant,
       subFields: [
         {
           name: "color",

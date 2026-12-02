@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Copy, Plus, Trash2 } from "lucide-react";
 import Button from "./Button";
 import ImageUploadField from "./ImageUploadField";
 import InputField from "./CommonInput";
@@ -79,6 +79,11 @@ export interface FormField {
   subFields?: RepeatableSubField[];
   addLabel?: string;
   emptyItem?: () => Record<string, any>;
+  onItemCopy?: (
+    item: Record<string, unknown>,
+    index: number,
+    items: Record<string, unknown>[],
+  ) => Record<string, unknown>;
   onItemImageUpload?: (
     index: number,
     file: File | null,
@@ -124,6 +129,17 @@ function RepeatableGroupField({
 
   const addItem = () => onChange([...value, emptyItem()]);
 
+  const copyItem = (index: number) => {
+    if (!field.onItemCopy) return;
+
+    const copiedItem = field.onItemCopy(value[index], index, value);
+    onChange([
+      ...value.slice(0, index + 1),
+      copiedItem,
+      ...value.slice(index + 1),
+    ]);
+  };
+
   const removeItem = (index: number) => {
     if (value.length === 1) return;
     onChange(value.filter((_, i) => i !== index));
@@ -157,7 +173,7 @@ function RepeatableGroupField({
             key={index}
             className="rounded-2xl border border-slate-200 bg-white p-5"
           >
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-between gap-3">
               <div>
                 <h4 className="font-semibold text-slate-900">
                   {field.label.replace(/s$/, "")} {index + 1}
@@ -168,15 +184,27 @@ function RepeatableGroupField({
                 </p>
               </div>
 
-              <button
-                type="button"
-                disabled={value.length === 1}
-                onClick={() => removeItem(index)}
-                className="flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Trash2 size={14} />
-                Remove
-              </button>
+              <div className="flex flex-wrap justify-end gap-2">
+                {field.onItemCopy && (
+                  <button
+                    type="button"
+                    onClick={() => copyItem(index)}
+                    className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    <Copy size={14} />
+                    Copy Variant
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={value.length === 1}
+                  onClick={() => removeItem(index)}
+                  className="flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Trash2 size={14} />
+                  Remove
+                </button>
+              </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
