@@ -397,6 +397,12 @@ export default function ProductPage() {
           placeholder: "449",
         },
         {
+          name: "sku",
+          label: "SKU",
+          type: "text",
+          placeholder: "Auto-generated",
+        },
+        {
           name: "stock",
           label: "Stock",
           type: "number",
